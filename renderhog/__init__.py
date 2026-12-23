@@ -15,7 +15,7 @@ EFFORT = {"QUICK": (160, 1, 5), "NORMAL": (240, 2, 8), "CAREFUL": (320, 3, 16)}
 def redraw(context):
     for window in context.window_manager.windows:
         for area in window.screen.areas:
-            if area.type == "PROPERTIES":
+            if area.type == "VIEW_3D":
                 area.tag_redraw()
 
 
@@ -153,10 +153,9 @@ def wrapped(layout, text, width):
 
 class RENDERHOG_PT_panel(bpy.types.Panel):
     bl_label = "Renderhog"
-    bl_space_type = "PROPERTIES"
-    bl_region_type = "WINDOW"
-    bl_context = "render"
-    bl_options = {"DEFAULT_CLOSED"}  # noqa: RUF012
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "Renderhog"
 
     def draw(self, context):
         layout = self.layout

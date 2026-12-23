@@ -62,8 +62,17 @@ def press():
     build()
     window = bpy.context.window_manager.windows[0]
     for area in window.screen.areas:
-        if area.type == "PROPERTIES":
-            area.spaces.active.context = "RENDER"
+        if area.type == "VIEW_3D":
+            area.spaces.active.show_region_ui = True
+    bpy.app.timers.register(start, first_interval=1)
+
+
+def start():
+    window = bpy.context.window_manager.windows[0]
+    for area in window.screen.areas:
+        if area.type == "VIEW_3D":
+            next(r for r in area.regions if r.type == "UI").active_panel_category = "Renderhog"
+            area.tag_redraw()
     with bpy.context.temp_override(window=window):
         print("button", bpy.ops.renderhog.measure("INVOKE_DEFAULT"), flush=True)
     bpy.app.timers.register(wait, first_interval=1)
@@ -91,8 +100,5 @@ def finish():
     os._exit(0)
 
 
-# At the top and open, so that it is in the picture
-renderhog.RENDERHOG_PT_panel.bl_options = set()
-renderhog.RENDERHOG_PT_panel.bl_order = -1
 renderhog.register()
 bpy.app.timers.register(press, first_interval=3)

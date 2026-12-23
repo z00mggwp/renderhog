@@ -10,7 +10,7 @@ Renderhog is a Blender add-on that finds out. It renders small pictures of your 
 
 1. Take `renderhog-0.1.0.zip` from the [releases](https://github.com/z00mggwp/renderhog/releases). Do not unpack it.
 2. Drag it into the window of Blender 4.2 or newer.
-3. Open **Render Properties**, find **Renderhog** at the bottom, and press **Find What Is Slow**.
+3. In the 3D Viewport, press N, open the tab **Renderhog**, and press **Find What Is Slow**.
 
 Esc stops. Your scene stays as it is, and so does your last render: the small pictures go into a slot of their own.
 
