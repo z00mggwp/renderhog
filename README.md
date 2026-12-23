@@ -1,3 +1,5 @@
+> **Note:** This project is no longer actively developed. The code and releases stay available.
+
 # Renderhog
 
 Your render takes 40 minutes. Is it the grass, the glass or the fog?
