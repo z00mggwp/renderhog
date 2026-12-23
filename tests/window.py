@@ -71,11 +71,21 @@ def start():
     window = bpy.context.window_manager.windows[0]
     for area in window.screen.areas:
         if area.type == "VIEW_3D":
-            next(r for r in area.regions if r.type == "UI").active_panel_category = "Renderhog"
+            sidebar = next(r for r in area.regions if r.type == "UI")
+            try:
+                sidebar.active_panel_category = "Renderhog"
+            except (TypeError, AttributeError) as problem:
+                # The tabs are known only after the sidebar was drawn
+                print("not yet:", problem, flush=True)
+                area.tag_redraw()
+                if time.time() - started < 60:
+                    return 1
+                os._exit(1)
             area.tag_redraw()
     with bpy.context.temp_override(window=window):
         print("button", bpy.ops.renderhog.measure("INVOKE_DEFAULT"), flush=True)
     bpy.app.timers.register(wait, first_interval=1)
+    return None
 
 
 def wait():
@@ -101,4 +111,12 @@ def finish():
 
 
 renderhog.register()
+
+
+def give_up():
+    print("FAILED nothing happened for 5 minutes", renderhog.state, flush=True)
+    os._exit(1)
+
+
 bpy.app.timers.register(press, first_interval=3)
+bpy.app.timers.register(give_up, first_interval=300)
