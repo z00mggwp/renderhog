@@ -6,8 +6,8 @@ import sys
 import bpy
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-import renderhog  # noqa: E402
-from renderhog import measure  # noqa: E402
+import renderhog
+from renderhog import measure
 
 failed = 0
 
@@ -93,6 +93,7 @@ def fog():
     r = measured("a box of fog")
     check("the fog is found first", first(r) in {("object", "Fog box"), ("material", "Fog")}, first(r))
     check("and the balls are not blamed", not any(s.sure and s.share > 0.25 and s.name.startswith("Ball") for s in r.suspects), measure.as_text(r))
+    check("the only light is not blamed", not any(s.kind == "light" for s in r.suspects))
     check("with a word about volumes", any("volume" in s.advice for s in r.suspects if s.name == "Fog"))
 
 

@@ -172,7 +172,9 @@ def find_suspects(context, most=12):
     for thing in solid[:most]:
         suspects.append(Suspect("object", thing.name, thing.name, [(thing, "hide_render", True)], advice_for_object(thing, weights[thing][1])))
 
-    for thing in [o for o in seen if o.type == "LIGHT"][:most]:
+    # Without its only light a scene is quick and black. That helps nobody
+    lights = [o for o in seen if o.type == "LIGHT"]
+    for thing in lights[:most] if len(lights) > 1 else []:
         suspects.append(Suspect("light", thing.name, thing.name, [(thing, "hide_render", True)]))
 
     cycles = scene.render.engine == "CYCLES"
@@ -352,7 +354,7 @@ def steps(context, size=240, repeat=2, most=8):
         without = [seconds for seconds, _ in times[suspect]]
         suspect.seconds = result.base - statistics.median(without)
         suspect.share = suspect.seconds / result.base if result.base else 0.0
-        suspect.sure = min(whole) > max(without) and suspect.share >= 0.05
+        suspect.sure = min(whole) > max(without) and suspect.share >= 0.05 and suspect.seconds > result.noise
     result.suspects = sorted(suspects, key=lambda s: -s.seconds)
     yield total, total, "", result
 

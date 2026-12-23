@@ -119,7 +119,7 @@ class RENDERHOG_OT_show(bpy.types.Operator):
     bl_idname = "renderhog.show"
     bl_label = "Select"
     bl_description = "Select the objects that this is about"
-    bl_options = {"UNDO", "INTERNAL"}
+    bl_options = {"UNDO", "INTERNAL"}  # noqa: RUF012
 
     kind: StringProperty()
     name: StringProperty()
@@ -156,7 +156,7 @@ class RENDERHOG_PT_panel(bpy.types.Panel):
     bl_space_type = "PROPERTIES"
     bl_region_type = "WINDOW"
     bl_context = "render"
-    bl_options = {"DEFAULT_CLOSED"}
+    bl_options = {"DEFAULT_CLOSED"}  # noqa: RUF012
 
     def draw(self, context):
         layout = self.layout

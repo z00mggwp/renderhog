@@ -29,4 +29,48 @@ jobs:
           mv blender-* ../blender
           sudo apt-get update -qq && sudo apt-get install -qq -y libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 libice6 > /dev/null
           ../blender/blender --version | head -1
-      - run: ../blender/blender -b --factory-startup --python-exit-code 1 --python tests/scenes.py -- ${{ matrix.test }}
+      # Blender writes a line for every sample. They are left out here
+      - run: |
+          set -o pipefail
+          ../blender/blender -b --factory-startup --python-exit-code 1 --python tests/scenes.py -- ${{ matrix.test }} | grep -v '^Fra:'
+  window:
+    name: with the window open
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          F=$(curl -sSfL https://download.blender.org/release/Blender4.5/ | grep -o "blender-4.5\.[0-9]*-linux-x64.tar.xz" | sort -V | tail -1)
+          curl -sSfL "https://download.blender.org/release/Blender4.5/$F" | tar xJ
+          mv blender-* ../blender
+          sudo apt-get update -qq && sudo apt-get install -qq -y xvfb libgl1-mesa-dri libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 libice6 > /dev/null
+      - run: |
+          set -o pipefail
+          mkdir picture
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 900 xvfb-run -a -s "-screen 0 2400x1500x24" ../blender/blender --factory-startup --window-geometry 0 0 2400 1500 --python-exit-code 1 --python tests/window.py | grep -v '^Fra:'
+          test -e picture/window.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: picture, path: picture }
+      - name: Build it like the extensions site wants it
+        run: |
+          mkdir dist
+          ../blender/blender --command extension validate renderhog
+          ../blender/blender --command extension build --source-dir renderhog --output-dir dist
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with: { name: extension, path: dist }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [style, blender, window]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: extension, path: dist }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          grep -q "^version = \"${GITHUB_REF_NAME#v}\"" renderhog/blender_manifest.toml
+          cd dist; sha256sum *.zip > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" * --title "$GITHUB_REF_NAME" --notes "See [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/main/CHANGELOG.md)."
