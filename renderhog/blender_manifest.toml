@@ -1,0 +1,11 @@
+schema_version = "1.0.0"
+id = "renderhog"
+version = "0.1.0"
+name = "Renderhog"
+tagline = "Measures what makes your render slow"
+maintainer = "Z00mggwp"
+type = "add-on"
+website = "https://github.com/z00mggwp/renderhog"
+tags = ["Render"]
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
