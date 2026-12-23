@@ -22,11 +22,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: ~/blender, key: 'blender-${{ matrix.version }}' }
       - run: |
           V=${{ matrix.version }}
-          F=$(curl -sSfL https://download.blender.org/release/Blender$V/ | grep -o "blender-$V\.[0-9]*-linux-x64.tar.xz" | sort -V | tail -1)
-          curl -sSfL "https://download.blender.org/release/Blender$V/$F" | tar xJ
-          mv blender-* ../blender
+          if [ ! -e ~/blender/blender ]; then
+            get() { curl -sSfL --retry 6 --retry-all-errors --retry-max-time 300 "$@"; }
+            F=$(get https://download.blender.org/release/Blender$V/ | grep -o "blender-$V\.[0-9]*-linux-x64.tar.xz" | sort -V | tail -1)
+            get "https://download.blender.org/release/Blender$V/$F" -o blender.tar.xz
+            mkdir -p ~/blender; tar xJf blender.tar.xz -C ~/blender --strip-components 1; rm blender.tar.xz
+          fi
+          ln -s ~/blender ../blender
           sudo apt-get update -qq && sudo apt-get install -qq -y libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 libice6 > /dev/null
           ../blender/blender --version | head -1
       # Blender writes a line for every sample. They are left out here
@@ -39,10 +45,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: ~/blender, key: blender-4.5 }
       - run: |
-          F=$(curl -sSfL https://download.blender.org/release/Blender4.5/ | grep -o "blender-4.5\.[0-9]*-linux-x64.tar.xz" | sort -V | tail -1)
-          curl -sSfL "https://download.blender.org/release/Blender4.5/$F" | tar xJ
-          mv blender-* ../blender
+          V=4.5
+          if [ ! -e ~/blender/blender ]; then
+            get() { curl -sSfL --retry 6 --retry-all-errors --retry-max-time 300 "$@"; }
+            F=$(get https://download.blender.org/release/Blender$V/ | grep -o "blender-$V\.[0-9]*-linux-x64.tar.xz" | sort -V | tail -1)
+            get "https://download.blender.org/release/Blender$V/$F" -o blender.tar.xz
+            mkdir -p ~/blender; tar xJf blender.tar.xz -C ~/blender --strip-components 1; rm blender.tar.xz
+          fi
+          ln -s ~/blender ../blender
           sudo apt-get update -qq && sudo apt-get install -qq -y xvfb libgl1-mesa-dri libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 libice6 > /dev/null
       - run: |
           set -o pipefail
