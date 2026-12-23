@@ -56,7 +56,7 @@ jobs:
             mkdir -p ~/blender; tar xJf blender.tar.xz -C ~/blender --strip-components 1; rm blender.tar.xz
           fi
           ln -s ~/blender ../blender
-          sudo apt-get update -qq && sudo apt-get install -qq -y xvfb libgl1-mesa-dri libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 libice6 > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -qq -y xvfb imagemagick libgl1-mesa-dri libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 libice6 > /dev/null
       - run: |
           set -o pipefail
           mkdir picture

@@ -1,6 +1,7 @@
 """Presses the button in a real window, waits, and takes pictures of the panel."""
 
 import os
+import subprocess
 import sys
 import time
 
@@ -53,12 +54,8 @@ def build():
 
 
 def photograph(name):
-    window = bpy.context.window_manager.windows[0]
-    area = next(a for a in window.screen.areas if a.type == "PROPERTIES")
-    region = next(r for r in area.regions if r.type == "WINDOW")
-    with bpy.context.temp_override(window=window, area=area, region=region):
-        bpy.ops.screen.screenshot_area(filepath=os.path.abspath(f"picture/{name}-panel.png"))
-        bpy.ops.screen.screenshot(filepath=os.path.abspath(f"picture/{name}.png"))
+    # Blender's own screenshot is black with a graphics card made of software, so this takes the screen
+    subprocess.run(["import", "-window", "root", f"picture/{name}.png"], check=True)
 
 
 def press():
